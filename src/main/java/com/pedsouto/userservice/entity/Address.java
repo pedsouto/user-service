@@ -9,7 +9,6 @@ import lombok.*;
 @NoArgsConstructor
 @Entity
 @Table(name = "addresses")
-@Builder
 public class Address {
 
     @Id
@@ -34,6 +33,6 @@ public class Address {
     @Column(name = "zip_code", length = 9)
     private String zipCode;
 
-    @Column(name = "user_id")
+    @Column(name = "user_id", insertable = false, updatable = false)
     private Long userId;
 }
