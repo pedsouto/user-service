@@ -1,5 +1,7 @@
 package com.pedsouto.userservice.controller;
 
+import com.pedsouto.userservice.dto.AddressDto;
+import com.pedsouto.userservice.dto.PhoneDto;
 import com.pedsouto.userservice.dto.UserDto;
 import com.pedsouto.userservice.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -33,5 +35,20 @@ public class UserController {
     public ResponseEntity<Void> deleteUserByEmail(@PathVariable String email) {
         userService.deleteUserByEmail(email);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping
+    public ResponseEntity<UserDto> updateUser(@RequestBody UserDto userDto, @RequestHeader("Authorization") String authorizationHeader) {
+        return ResponseEntity.ok(userService.updateUser(authorizationHeader, userDto));
+    }
+
+    @PutMapping("/address/{addressId}")
+    public ResponseEntity<AddressDto> updateAddress(@PathVariable Long addressId, @RequestBody AddressDto addressDto, @RequestHeader("Authorization") String authorizationHeader) {
+        return ResponseEntity.ok(userService.updateAddress(authorizationHeader, addressId, addressDto));
+    }
+
+    @PutMapping("/phone/{phoneId}")
+    public ResponseEntity<PhoneDto> updatePhone(@PathVariable Long phoneId, @RequestBody PhoneDto phoneDto, @RequestHeader("Authorization") String authorizationHeader) {
+        return ResponseEntity.ok(userService.updatePhone(authorizationHeader, phoneId, phoneDto));
     }
 }
