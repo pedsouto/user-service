@@ -27,13 +27,13 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<UserDto> findUserByEmail(@RequestParam("email") String email) {
-        return ResponseEntity.ok(userService.findUserByEmail(email));
+    public ResponseEntity<UserDto> findAuthenticatedUser(@RequestHeader("Authorization") String authorizationHeader) {
+        return ResponseEntity.ok(userService.findAuthenticatedUser(authorizationHeader));
     }
 
-    @DeleteMapping("/{email}")
-    public ResponseEntity<Void> deleteUserByEmail(@PathVariable String email) {
-        userService.deleteUserByEmail(email);
+    @DeleteMapping
+    public ResponseEntity<Void> deleteAuthenticatedUser(@RequestHeader("Authorization") String authorizationHeader) {
+        userService.deleteAuthenticatedUser(authorizationHeader);
         return ResponseEntity.noContent().build();
     }
 
@@ -50,5 +50,15 @@ public class UserController {
     @PutMapping("/phone/{phoneId}")
     public ResponseEntity<PhoneDto> updatePhone(@PathVariable Long phoneId, @RequestBody PhoneDto phoneDto, @RequestHeader("Authorization") String authorizationHeader) {
         return ResponseEntity.ok(userService.updatePhone(authorizationHeader, phoneId, phoneDto));
+    }
+
+    @PostMapping("/address")
+    public ResponseEntity<AddressDto> createAddress(@RequestBody AddressDto addressDto, @RequestHeader("Authorization") String authorizationHeader) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.createAddress(authorizationHeader, addressDto));
+    }
+
+    @PostMapping("/phone")
+    public ResponseEntity<PhoneDto> createPhone(@RequestBody PhoneDto phoneDto, @RequestHeader("Authorization") String authorizationHeader) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.createPhone(authorizationHeader, phoneDto));
     }
 }

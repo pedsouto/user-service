@@ -23,6 +23,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -61,22 +63,18 @@ public class UserService {
         }
     }
 
-    public UserDto findUserByEmail(String email) {
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("E-mail não encontrado: " + email));
-
-        return userMapper.toDto(user);
+    public UserDto findAuthenticatedUser(String token) {
+        return userMapper.toDto(findAuthenticatedUserEntity(token));
     }
 
     @Transactional
-    public void deleteUserByEmail(String email) {
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("E-mail não encontrado: " + email));
-
-        userRepository.delete(user);
+    public void deleteAuthenticatedUser(String token) {
+        userRepository.delete(findAuthenticatedUserEntity(token));
     }
 
     @Transactional
     public UserDto updateUser(String token, UserDto userDto) {
-        User user = findAuthenticatedUser(token);
+        User user = findAuthenticatedUserEntity(token);
 
         if (userDto.email() != null && !userDto.email().equals(user.getEmail())) {
             checkEmailAvailability(userDto.email());
@@ -93,7 +91,7 @@ public class UserService {
 
     @Transactional
     public AddressDto updateAddress(String token, Long addressId, AddressDto addressDto) {
-        User user = findAuthenticatedUser(token);
+        User user = findAuthenticatedUserEntity(token);
 
         Address address = addressRepository.findByIdAndUserId(addressId, user.getId()).orElseThrow(() -> new ResourceNotFoundException("Endereço não encontrado: " + addressId));
 
@@ -104,7 +102,7 @@ public class UserService {
 
     @Transactional
     public PhoneDto updatePhone(String token, Long phoneId, PhoneDto phoneDto) {
-        User user = findAuthenticatedUser(token);
+        User user = findAuthenticatedUserEntity(token);
 
         Phone phone = phoneRepository.findByIdAndUserId(phoneId, user.getId()).orElseThrow(() -> new ResourceNotFoundException("Telefone não encontrado: " + phoneId));
 
@@ -113,7 +111,41 @@ public class UserService {
         return userMapper.toDto(phoneRepository.save(phone));
     }
 
-    private User findAuthenticatedUser(String authorizationHeader) {
+    @Transactional
+    public AddressDto createAddress(String token, AddressDto addressDto) {
+        User user = findAuthenticatedUserEntity(token);
+
+        Address address = userMapper.toEntity(addressDto);
+
+        if (user.getAddresses() == null) {
+            user.setAddresses(new ArrayList<>());
+        }
+
+        user.getAddresses().add(address);
+
+        userRepository.save(user);
+
+        return userMapper.toDto(address);
+    }
+
+    @Transactional
+    public PhoneDto createPhone(String token, PhoneDto phoneDto) {
+        User user = findAuthenticatedUserEntity(token);
+
+        Phone phone = userMapper.toEntity(phoneDto);
+
+        if (user.getPhones() == null) {
+            user.setPhones(new ArrayList<>());
+        }
+
+        user.getPhones().add(phone);
+
+        userRepository.save(user);
+
+        return userMapper.toDto(phone);
+    }
+
+    private User findAuthenticatedUserEntity(String authorizationHeader) {
         if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
             throw new UnauthorizedException("Token inválido");
         }
